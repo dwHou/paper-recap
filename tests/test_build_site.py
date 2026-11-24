@@ -8,6 +8,29 @@ from scripts import build_site
 from scripts.build_site import LOCAL_ASSETS, ContentError, PluginError, version_asset_urls
 
 
+class ImageValidationTests(unittest.TestCase):
+    def test_template_examples_are_preserved_without_resolving_images(self):
+        template = (build_site.ROOT / "content/TEMPLATE.md").read_text(encoding="utf-8")
+        body = template.split("---", 2)[2]
+        path = build_site.CONTENT_DIR / "2026-11-24-template-copy.md"
+        self.assertEqual(build_site.validate_images(body, "template-copy", path), body)
+
+    def test_fences_do_not_hide_real_images_after_the_closing_fence(self):
+        image = '![Example](../media/example/missing.webp "Source and license")\n'
+        path = build_site.CONTENT_DIR / "2026-11-24-example.md"
+        for opening, closing in (("```markdown", "```"), ("~~~markdown", "~~~~")):
+            with self.subTest(opening=opening):
+                example = f"{opening}\n{image}{closing}\n"
+                self.assertEqual(build_site.validate_images(example, "example", path), example)
+                with self.assertRaises(ContentError):
+                    build_site.validate_images(example + image, "example", path)
+
+    def test_short_or_different_fences_do_not_end_a_code_example(self):
+        body = '````markdown\n```\n~~~\n![Example](missing.webp)\n````\n'
+        path = build_site.CONTENT_DIR / "2026-11-24-example.md"
+        self.assertEqual(build_site.validate_images(body, "example", path), body)
+
+
 class AssetVersionTests(unittest.TestCase):
     def test_versions_follow_bytes_and_refresh_changed_note_data(self):
         template = "\n".join(f'<script src="assets/{name}"></script>' for name in LOCAL_ASSETS)

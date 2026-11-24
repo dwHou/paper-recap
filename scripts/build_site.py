@@ -106,6 +106,29 @@ def load_tag_groups() -> list[dict]:
 
 
 def validate_images(body: str, slug: str, note_path: Path) -> str:
+    # Fenced examples are displayed as code, so their image paths are literal.
+    result, prose = [], []
+    fence = None
+    for line in body.splitlines(keepends=True):
+        trimmed = line.strip()
+        if fence is not None:
+            result.append(line)
+            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*", trimmed):
+                fence = None
+        else:
+            opening = re.fullmatch(r"(`{3,}|~{3,})[^`~]*", trimmed)
+            if opening:
+                result.append(validate_image_prose("".join(prose), slug, note_path))
+                prose.clear()
+                fence = opening.group(1)
+                result.append(line)
+            else:
+                prose.append(line)
+    result.append(validate_image_prose("".join(prose), slug, note_path))
+    return "".join(result)
+
+
+def validate_image_prose(body: str, slug: str, note_path: Path) -> str:
     matches = list(IMAGE_PATTERN.finditer(body))
     if body.count("![") != len(matches):
         raise ContentError(
