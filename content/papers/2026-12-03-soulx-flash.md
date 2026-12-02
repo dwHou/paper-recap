@@ -19,20 +19,7 @@ one_liner: "集中记录 Soul-AILab 的 FlashTalk、FlashHead 与 Lite 版本在
 
 ## 核心方法
 
-- 方法的关键机制
-- 与已有方法最本质的区别
-
-可选：插入一至三张真正帮助回忆的关键图。图片存放在 `content/media/<paper-slug>/`，正文使用相对于当前笔记文件的 `../media/<paper-slug>/...` 路径，便于 Typora 直接预览；标题中注明图号、来源和许可：
-
-```markdown
-![方法总览](../media/example-paper/method-overview.webp "论文 Figure 2：方法总览。来源：作者论文，CC BY 4.0。")
-```
-
-行内公式使用 `$x_t = f(x_{t-1})$`。独立公式使用：
-
-$$
-\mathcal{L}(\theta) = \mathbb{E}_{x \sim p_{\mathrm{data}}}\left[\ell(f_\theta(x), y)\right]
-$$
+FlashTalk、FlashHead 和 FlashHead Lite 用的都是**双向注意力加运动帧续写的结构，再套上 Self Forcing 式的自 rollout DMD**，所以不需要 ODE 初始化。
 
 ## 关键发现
 
