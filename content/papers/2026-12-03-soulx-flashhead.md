@@ -1,16 +1,16 @@
 ---
-title: "SoulX-FlashHead: Oracle-guided Generation of Infinite Real-time Streaming Talking Heads"
-display_title: "SoulX-FlashHead"
-paper_url: "https://arxiv.org/abs/2602.07449"
-authors: "Tan Yu et al."
-venue: "arXiv"
-published: "2026"
+title: "SoulX：FlashTalk、FlashHead / Lite"
+display_title: "FlashTalk、FlashHead / Lite"
+paper_url: "https://github.com/Soul-AILab"
+authors: "Soul AI Lab"
+venue: "GitHub 项目"
+published: ""
 read_date: "2026-12-03"
 read_at: "2026-12-03T01:51:42+08:00"
 status: "待读"
-tags: ["Digital Humans", "Lip Sync", "Streaming Video", "Autoregressive Generation", "Knowledge Distillation"]
-search_terms: ["SoulX-FlashHead", "Oracle-Guided Bidirectional Distillation", "Temporal Audio Context Cache", "VividHead", "音频驱动说话人生成"]
-one_liner: "通过流式音频上下文缓存与 Oracle 引导的双向蒸馏，兼顾音频驱动说话人视频生成的低延迟和长时稳定性。"
+tags: ["Digital Humans", "Lip Sync", "Streaming Video", "Diffusion Models", "Inference Acceleration"]
+search_terms: ["Soul-AILab", "Soul AI Lab", "SoulX-FlashTalk", "FlashTalk", "SoulX-FlashHead", "FlashHead", "FlashHead Lite", "FlashHead-Lite", "实时数字人"]
+one_liner: "集中记录 Soul-AILab 的 FlashTalk、FlashHead 与 Lite 版本在实时流式数字人生成中的设计和取舍。"
 ---
 
 ## 研究问题
