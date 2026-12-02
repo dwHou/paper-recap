@@ -79,6 +79,12 @@ DMD2里提到的Backward Simulation：在训练时模拟推理过程（Simulate 
 
 ![Self Forcing 训练算法：随机梯度截断与 KV 缓存更新](../media/self-forcing/self-forcing-training-algorithm.png "算法 1：Self Forcing 训练流程。来源：[Huang 等，原论文算法 1](https://arxiv.org/html/2506.08009v2)；许可：[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)；原图摘录，未改动。")
 
+
+
+### Self-Forcing++
+
+Self Forcing 中，学生只 rollout 到约 5 秒，因为老师只在 5 秒视频上训练过，更长的视频它给不出可靠的 score。Self Forcing++ 让学生用滚动 KV cache 因果地 rollout 到远超 5 秒，再从中随机截取 5 秒窗口并反向加噪。real score 和 fake score 都只看这个加噪窗口（双向、不带长历史），只有学生的生成过程依赖长历史。
+
 ## 关键发现
 
 待读。阅读论文后补充实验结论与数字。

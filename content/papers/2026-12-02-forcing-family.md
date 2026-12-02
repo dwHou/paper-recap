@@ -34,6 +34,109 @@ one_liner: "把 Forcing 家族记成三道题：训练时看谁的历史，少�
 
 ## 关键发现
 
+```mermaid
+flowchart LR
+  classDef ar fill:#e8f1ff,stroke:#3b82f6,color:#1e3a8a
+  classDef init fill:#fff4e5,stroke:#f59e0b,color:#78350f
+  classDef post fill:#eafaf0,stroke:#10b981,color:#064e3b
+  classDef plug fill:#f3e8ff,stroke:#8b5cf6,color:#4c1d95,stroke-dasharray:4 3
+  classDef ghost fill:transparent,stroke:transparent,color:transparent
+  classDef note fill:#fafafa,stroke:#d4d4d4,color:#374151,text-align:left
+
+  subgraph S1["① AR 基座训练：历史上下文怎么构造（同栏选一）"]
+    direction TB
+    TF["Teacher Forcing<br/>干净真值历史"]
+    DF["Diffusion Forcing<br/>逐 token 独立噪声级"]
+    RSF["Resampling Forcing<br/>自重采样历史 · 免老师"]
+    NF["Neighbor Forcing<br/>同扩散步邻居"]
+  end
+
+  subgraph S2["② 少步学生初始化（同栏选一）"]
+    direction TB
+    SFI["Self Forcing 原配 ODE 初始化<br/>双向老师轨迹"]
+    CF["Causal Forcing<br/>AR 老师 + 因果 ODE"]
+    CFPP["Causal Forcing++<br/>因果一致性蒸馏"]
+  end
+
+  subgraph S3["③ 自回放 + DMD 后训练（同栏选一个主干）"]
+    direction TB
+    SF["Self Forcing<br/>短 rollout + 视频级 DMD"]
+    SFPP["Self-Forcing++<br/>长 rollout + 抽短窗 DMD"]
+    ROLL["Rolling Forcing<br/>滑窗递增噪声联合去噪"]
+  end
+
+  subgraph S4["④ 可拆插件：KV / 记忆（多数可叠加）"]
+    direction TB
+    SINK["Attention Sink<br/>出自 Rolling Forcing"]
+    RKV["训推一致 Rolling KV<br/>出自 Self-Forcing++"]
+    CKV["ConvKV 记忆压缩<br/>出自 Neighbor Forcing"]
+    HR["History Routing top-k<br/>出自 Resampling Forcing"]
+  end
+
+  S1 --> S2
+  S2 --> S3
+  S3 --> S4
+
+  TF ==>|"推广：历史也加噪"| DF
+  TF ==>|"warmup"| RSF
+  TF ==>|"Stage 1"| CF
+  SFI ==>|"改用 AR 老师"| CF
+  CF ==>|"仅替换 Stage 2"| CFPP
+  SF ==>|"长 rollout + 抽窗"| SFPP
+  SF ==>|"滑窗联合去噪"| ROLL
+
+  CF -.->|"✔ Stage 3 沿用"| SF
+  CFPP -.->|"✔ Stage 3 沿用"| SF
+  NF -.->|"✔ 跳过②，直接 rollout-DMD"| SF
+
+  CFPP -.->|"? 待验证"| SFPP
+  RSF -.->|"? 作 Stage 1 老师"| CF
+
+  NF x--x|"✖ 噪声步对齐 vs 窗内递增噪声"| ROLL
+  ROLL -.-|"⚠ 放宽因果 vs 逐帧严格因果"| CFPP
+  DF -.->|"思想同源：多噪声级"| ROLL
+
+  %% ===== 图例：放在所有边之后，保证上面 linkStyle 0–17 的编号不变 =====
+  subgraph LEG["图例"]
+    direction LR
+    RULE["<b>读图规则</b><br/>• 同一栏 = 同一槽位，栏内择一<br/>• 跨栏默认正交，可组合<br/>• 紫色虚框 = 可拆插件，可跨主干复用<br/>• 只画例外关系，未连线即默认"]
+    La1[" "] ==>|"基于 / 继承（原文明确）"| La2[" "]
+    Lb1[" "] -.->|"✔ 已组合（原文流水线）"| Lb2[" "]
+    Lc1[" "] -.->|"? 正交，可能正收益（推测）"| Lc2[" "]
+    Ld1[" "] x--x|"✖ 机制冲突，只能择一"| Ld2[" "]
+    Le1[" "] -.-|"⚠ 目标有张力，非硬冲突"| Le2[" "]
+    Lf1[" "] -.->|"思想同源（概念联系）"| Lf2[" "]
+    Lg1[" "] -->|"流水线阶段顺序"| Lg2[" "]
+  end
+
+  S4 ~~~ LEG
+
+  class TF,DF,RSF,NF ar
+  class SFI,CF,CFPP init
+  class SF,SFPP,ROLL post
+  class SINK,RKV,CKV,HR plug
+  class La1,La2,Lb1,Lb2,Lc1,Lc2,Ld1,Ld2,Le1,Le2,Lf1,Lf2,Lg1,Lg2 ghost
+  class RULE note
+
+  linkStyle 0,1,2 stroke:#bbbbbb,stroke-width:1px
+  linkStyle 3,4,5,6,7,8,9 stroke:#2563eb,stroke-width:2.5px
+  linkStyle 10,11,12 stroke:#059669,stroke-width:2px
+  linkStyle 13,14 stroke:#059669,stroke-width:1.5px,stroke-dasharray:3 4
+  linkStyle 15 stroke:#dc2626,stroke-width:2.5px
+  linkStyle 16 stroke:#f59e0b,stroke-width:2px,stroke-dasharray:6 4
+  linkStyle 17 stroke:#93c5fd,stroke-width:1.5px,stroke-dasharray:2 3
+
+  linkStyle 18 stroke:#2563eb,stroke-width:2.5px
+  linkStyle 19 stroke:#059669,stroke-width:2px
+  linkStyle 20 stroke:#059669,stroke-width:1.5px,stroke-dasharray:3 4
+  linkStyle 21 stroke:#dc2626,stroke-width:2.5px
+  linkStyle 22 stroke:#f59e0b,stroke-width:2px,stroke-dasharray:6 4
+  linkStyle 23 stroke:#93c5fd,stroke-width:1.5px,stroke-dasharray:2 3
+  linkStyle 24 stroke:#bbbbbb,stroke-width:1px
+```
+
+
+
 ## 我的提问
 
 ## 局限与疑问
