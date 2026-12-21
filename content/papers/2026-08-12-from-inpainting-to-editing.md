@@ -52,11 +52,16 @@ mask-based inpainting model 来引导 mask-free editing model。因为mask会带
 
 ## 我的提问
 
-
 ## 局限与疑问
 
-
 ## 我的判断
+
+我认为原论文的做法不一定是最好，各有利弊。下述方案一即原论文做法：
+
+- 方案一：src做GT，teacher做input，清晰度不错，但是表情泄漏严重，微笑时静默就会咧嘴
+- 方案二：teacher做GT，src做input，可以大大缓解表情泄露。但清晰度会下降，因为学的src到teacher的画质下降的映射。
+
+
 
 
 ## 下次只看这些
